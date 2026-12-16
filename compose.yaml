@@ -1,0 +1,101 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: ite-feedback-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ite_feedback
+      POSTGRES_USER: ite_feedback
+      POSTGRES_PASSWORD: ite_feedback_secret
+      TZ: Asia/Jakarta
+    ports:
+      - "5434:5432"
+    volumes:
+      - ite_feedback_pgdata:/var/lib/postgresql/data
+    configs:
+      - source: pg_init_test_db
+        target: /docker-entrypoint-initdb.d/01-create-test-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ite_feedback -d ite_feedback"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks:
+      - ite_feedback_net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ite-feedback-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ite_feedback
+      DB_USERNAME: ite_feedback
+      DB_PASSWORD: ite_feedback_secret
+    networks:
+      - ite_feedback_net
+
+  web:
+    image: nginx:alpine
+    container_name: ite-feedback-web
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "8088:80"
+    volumes:
+      - .:/var/www/html:ro
+    configs:
+      - source: nginx_conf
+        target: /etc/nginx/conf.d/default.conf
+    networks:
+      - ite_feedback_net
+
+configs:
+  pg_init_test_db:
+    content: |
+      CREATE DATABASE ite_feedback_test OWNER ite_feedback;
+
+  nginx_conf:
+    content: |
+      server {
+          listen 80;
+          server_name localhost _;
+          root /var/www/html/public;
+          index index.php;
+
+          client_max_body_size 20M;
+
+          location / {
+              try_files $$uri $$uri/ /index.php?$$query_string;
+          }
+
+          location ~ \.php$$ {
+              fastcgi_pass app:9000;
+              fastcgi_index index.php;
+              include fastcgi_params;
+              fastcgi_param SCRIPT_FILENAME $$realpath_root$$fastcgi_script_name;
+              fastcgi_param DOCUMENT_ROOT $$realpath_root;
+              fastcgi_param HTTP_HOST $$http_host;
+          }
+
+          location ~ /\.(?!well-known).* {
+              deny all;
+          }
+      }
+
+volumes:
+  ite_feedback_pgdata:
+
+networks:
+  ite_feedback_net:
+    driver: bridge

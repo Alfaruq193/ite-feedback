@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+html {
+    color-scheme: light;
+}
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --color-pbi-canvas: #F3F2F1;
+    --color-pbi-surface: #FFFFFF;
+    --color-pbi-border: #E1DFDD;
+    --color-pbi-navy: #1B2A4A;
+    --color-pbi-teal: #118DFF;
+    --color-pbi-deep: #12239E;
+    --color-pbi-slate: #005A9E;
+    --color-pbi-amber: #E66C37;
+    --color-pbi-ink: #252423;
+    --color-pbi-muted: #605E5C;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* === Floating Rounded Sidebar — White Theme (Fixed Viewport, Never Scrolls with Page) === */
+#mainSidebar.cpm-sidebar {
+    background: #FFFFFF;
+    border: 1px solid #E1DFDD;
+}
+
+@media (min-width: 1024px) {
+    #mainSidebar.cpm-sidebar {
+        width: 16rem;
+        height: calc(100vh - 1.5rem);
+        margin: 0.75rem 0 0.75rem 0.75rem;
+        border-radius: 1.625rem;
+        box-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.10);
+        transition: margin-left 220ms ease-out, margin-right 220ms ease-out, box-shadow 220ms ease-out;
+    }
+
+    html.sidebar-collapsed #mainSidebar.cpm-sidebar {
+        margin-left: -16rem;
+        margin-right: 0;
+        box-shadow: none;
+    }
+}
+
+html.sidebar-collapsed #sidebarPullChevron {
+    transform: rotate(180deg);
+}
+
+.cpm-sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.25) transparent;
+}
+
+.cpm-sidebar-nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.cpm-sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.cpm-sidebar-nav::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.25);
+    border-radius: 9999px;
+}
+
+@media (max-width: 1023px) {
+    #mainSidebar.cpm-sidebar {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        bottom: 0.75rem;
+        z-index: 50;
+        width: 16rem;
+        height: auto;
+        margin: 0 !important;
+        border-radius: 1.625rem;
+        box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.22);
+        transform: translateX(calc(-100% - 1.5rem));
+        transition: transform 220ms ease-out;
+    }
+
+    html.mobile-sidebar-open #mainSidebar.cpm-sidebar {
+        transform: translateX(0);
+    }
+
+    html.mobile-sidebar-open #mobileSidebarBackdrop {
+        display: block;
+    }
+
+    html.mobile-sidebar-open body {
+        overflow: hidden;
+    }
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body,
+    .admin-shell,
+    main {
+        background: #FFFFFF !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+}
